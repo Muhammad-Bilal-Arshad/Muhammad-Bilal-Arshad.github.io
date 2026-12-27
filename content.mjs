@@ -191,18 +191,17 @@ export default {
     },
   ],
 
-  courses: [
-    { title: 'AI for Everyone', by: 'DeepLearning.AI' },
-    { title: 'Python Data Structures', by: 'University of Michigan' },
-    { title: 'Programming for Everybody', by: 'University of Michigan' },
-    { title: 'Crash Course on Python', by: 'Google' },
-  ],
-
   skills: [
     { label: 'Research', items: ['Python', 'PyTorch', 'Image classification', 'Experiment evaluation'] },
-    { label: 'Languages', items: ['JavaScript', 'Python', 'Java', 'SQL', 'HTML', 'CSS'] },
+    { label: 'Programming', items: ['JavaScript', 'Python', 'Java', 'SQL', 'HTML', 'CSS'] },
     { label: 'Web and mobile', items: ['React', 'React Native', 'Node.js', 'Express.js', 'Bootstrap', 'Tailwind CSS'] },
-    { label: 'Databases', items: ['MongoDB', 'MySQL', 'PostgreSQL', 'Redis', 'Firebase'] },
-    { label: 'DevOps and tools', items: ['Git', 'GitHub', 'Docker', 'Kubernetes', 'Jenkins', 'AWS', 'Linux', 'Postman'] },
+    { label: 'Databases', items: ['MongoDB', 'MySQL', 'Firebase'] },
+    { label: 'DevOps and tools', items: ['Git', 'GitHub', 'Docker', 'Jenkins', 'Linux', 'Postman'] },
+  ],
+
+  // Shown under Skills. Hidden while empty.
+  languages: [
+    { title: 'English', level: 'Native / bilingual proficiency' },
+    { title: 'Urdu', level: 'Native / bilingual proficiency' },
   ],
 };

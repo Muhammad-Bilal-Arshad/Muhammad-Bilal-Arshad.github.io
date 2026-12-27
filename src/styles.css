@@ -174,9 +174,9 @@ dt { font-weight: 700; color: var(--second); }
 .bullets li { position: relative; padding-left: 24px; }
 .bullets li + li { margin-top: 8px; }
 .bullets li::before { content: ''; position: absolute; left: 0; top: 8px; width: 8px; height: 8px; background: var(--accent); }
-.courses { display: grid; gap: 16px 32px; }
-.courses li { font-weight: 600; }
-.courses span { display: block; font-weight: 400; }
+.languages { display: grid; gap: 16px 32px; }
+.languages li { font-weight: 600; }
+.languages span { display: block; font-weight: 400; }
 .skills > div { padding: 16px 0; border-top: 1px solid var(--line); }
 .skills dd { font-size: 20px; line-height: 28px; }
 
@@ -209,7 +209,7 @@ dt { font-weight: 700; color: var(--second); }
 #contact .links { margin-top: 12px; font-size: 20px; }
 
 @media (min-width: 600px) {
-  .cards, .courses { grid-template-columns: 1fr 1fr; }
+  .cards, .languages { grid-template-columns: 1fr 1fr; }
   .row, .skills > div { display: grid; grid-template-columns: 224px 1fr; gap: 32px; }
 }
 @media (min-width: 900px) {

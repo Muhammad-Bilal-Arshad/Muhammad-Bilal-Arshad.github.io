@@ -126,10 +126,10 @@ export function renderPage(c, { photo, cv, css, assets, headScript, csp }) {
       <ul class="route">${each(c.experience, leg)}</ul>
       ${c.volunteering.length ? `<h3 class="sub">Volunteering</h3><ul class="rows">${each(c.volunteering, job)}</ul>` : ''}`],
     ['education', 'Education', c.education.length && `
-      <ul class="cards campuses">${each(c.education, degree)}</ul>
-      ${c.courses.length ? `<h3 class="sub">Courses</h3><ul class="courses">${each(c.courses, (x) => `<li>${esc(x.title)}<span class="quiet">${esc(x.by)}</span></li>`)}</ul>` : ''}`],
+      <ul class="cards campuses">${each(c.education, degree)}</ul>`],
     ['skills', 'Skills', c.skills.length && `
-      <dl class="skills">${each(c.skills, (s) => `<div><dt>${esc(s.label)}</dt><dd>${esc(s.items.join(', '))}</dd></div>`)}</dl>`],
+      <dl class="skills">${each(c.skills, (s) => `<div><dt>${esc(s.label)}</dt><dd>${esc(s.items.join(', '))}</dd></div>`)}</dl>
+      ${c.languages.length ? `<h3 class="sub">Languages</h3><ul class="languages">${each(c.languages, (x) => `<li>${esc(x.title)}<span class="quiet">${esc(x.level)}</span></li>`)}</ul>` : ''}`],
     ['contact', 'Contact', `
       <p class="mail"><a href="mailto:${esc(me.email)}">${esc(me.email)}</a></p>
       <p class="links">${each(me.links, (l) => link(l))}${cv ? `<a href="${cv}">CV (PDF)</a>` : ''}</p>`],
