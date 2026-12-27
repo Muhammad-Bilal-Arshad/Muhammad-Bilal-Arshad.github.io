@@ -10,8 +10,10 @@ Personal site of Muhammad Bilal Arshad. Static, no backend, no packages to insta
 | Colours and spacing | `src/styles.css` |
 | Signs on the opening drive | `drive` in `content.mjs` |
 | Opening drive | `src/js/drive.js` |
+| Car, ferry, lorry and tram | `src/js/vehicles.js` |
+| Road beside the jobs, and the arrival at the end | `src/js/journey.js` |
 | Mountains and city | `src/js/scene.js` |
-| Project illustrations | `src/js/art.js` |
+| Project, research and campus illustrations | `src/js/art.js` |
 | Drawn portrait | `src/js/avatar.js` (pick the clothes with `outfit` in `content.mjs`) |
 
 Preview on your computer (Node 20 or newer): `npm run preview`, then open http://localhost:4173

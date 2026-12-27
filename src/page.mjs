@@ -17,9 +17,22 @@ const section = (id, title, body, strip) => `
   </div>
 </section>`;
 
-const thumb = (p) => `
-<button type="button" class="thumb" data-art="${esc(p.art)}" aria-pressed="false" aria-label="Sharpen the illustration of ${esc(p.artLabel)}">
-  <canvas aria-hidden="true"></canvas><span class="res" aria-hidden="true">32 × 32</span>
+// The last section is a road sign in Toyama, where the drive ends.
+const arrival = (id, title, body, strip) => `
+<section id="${id}" class="section" aria-labelledby="${id}-h">
+  <canvas class="strip" data-cells="${strip}" aria-hidden="true"></canvas>
+  <div class="arrive">
+    <canvas id="arrival" aria-hidden="true"></canvas>
+    <div class="home">
+      <div class="panel"><h2 id="${id}-h">${esc(title)}</h2>${body}</div>
+      <span class="posts"></span>
+    </div>
+  </div>
+</section>`;
+
+const thumb = (p, sharp) => `
+<button type="button" class="thumb" data-art="${esc(p.art)}" aria-pressed="false" aria-label="${sharp ? `Illustration of ${esc(p.artLabel)}. Show it as a 32 by 32 mosaic` : `Sharpen the illustration of ${esc(p.artLabel)}`}">
+  <canvas aria-hidden="true"></canvas><span class="res" aria-hidden="true">${sharp ? 'Full' : '32 × 32'}</span>
 </button>`;
 
 const projectText = (p) => `
@@ -51,6 +64,10 @@ const stop = (c) => (s) => {
       `<canvas data-art="${esc(found.art)}"></canvas><span class="copy">${line('t', found.title)}${line('d', found.summary)}</span>`);
   }
   const japan = /Japan/.test(found.place);
+  if (s.school && found.art) {
+    return sign(`board school${japan ? ' japan' : ''}`, '#education',
+      `<canvas data-art="${esc(found.art)}"></canvas><span class="copy">${line('s', found.place)}${line('t', found.title)}${line('d', found.dates)}</span>`, japan ? ' data-japan' : '');
+  }
   return sign(`road${japan ? ' japan' : ''}`, s.job ? '#experience' : '#education',
     line('s', found.place) + line('t', found.title) + line('d', found.dates), japan ? ' data-japan' : '');
 };
@@ -65,6 +82,27 @@ const job = (j) => `
   </div>
 </li>`;
 
+// A job on the route: a stop beside the road, with a small picture.
+const leg = (j) => `
+<li class="row${j.art ? ' drawn' : ''}">
+  ${j.art ? `<canvas class="pic" data-art="${esc(j.art)}" aria-hidden="true"></canvas>` : ''}
+  <div>
+    <p class="when">${esc(j.dates ?? '')}</p>
+    <h3>${esc(j.title)}</h3>
+    <p class="quiet">${esc(j.place)}${j.detail ? `<br>${esc(j.detail)}` : ''}</p>
+    ${j.points?.length ? `<ul class="bullets">${each(j.points, (t) => `<li>${esc(t)}</li>`)}</ul>` : ''}
+  </div>
+</li>`;
+
+// A university: a drawing of the campus with the degree under it.
+const degree = (e) => `
+<li>${e.art ? thumb(e, true) : ''}
+  <h3>${esc(e.title)}</h3>
+  <p>${esc(e.place)}</p>
+  <p class="when">${esc(e.dates)}</p>
+  ${e.detail ? `<p class="quiet">${esc(e.detail)}</p>` : ''}
+</li>`;
+
 export function renderPage(c, { photo, cv, css, assets, headScript, csp }) {
   const { site, person: me } = c;
   const featured = c.projects.find((p) => p.featured);
@@ -72,8 +110,10 @@ export function renderPage(c, { photo, cv, css, assets, headScript, csp }) {
 
   const parts = [
     ['research', 'Research', c.research && `
+      <div class="${c.research.art ? 'beside' : ''}"><div>
       <p class="statement">${whole(c.research.current)}</p>
-      <dl class="facts">${each(c.research.details, (d) => `<div><dt>${esc(d.label)}</dt><dd>${esc(d.text)}</dd></div>`)}</dl>`],
+      <dl class="facts">${each(c.research.details, (d) => `<div><dt>${esc(d.label)}</dt><dd>${esc(d.text)}</dd></div>`)}</dl></div>
+      ${c.research.art ? thumb(c.research) : ''}</div>`],
     ['publications', 'Publications', c.publications.length && `
       <ul class="rows">${each(c.publications, (p) => `<li class="row"><p class="when">${esc(p.year)}</p><div>
         <h3>${esc(p.title)}</h3><p>${esc(p.authors)}</p><p class="quiet">${esc(p.venue)}</p>
@@ -83,10 +123,10 @@ export function renderPage(c, { photo, cv, css, assets, headScript, csp }) {
     ['projects', 'Other projects', others.length && `
       <ul class="cards">${each(others, (p) => `<li id="${slug(p.title)}">${thumb(p)}<div>${projectText(p)}</div></li>`)}</ul>`],
     ['experience', 'Experience', c.experience.length && `
-      <ul class="rows">${each(c.experience, job)}</ul>
+      <ul class="route">${each(c.experience, leg)}</ul>
       ${c.volunteering.length ? `<h3 class="sub">Volunteering</h3><ul class="rows">${each(c.volunteering, job)}</ul>` : ''}`],
     ['education', 'Education', c.education.length && `
-      <ul class="rows">${each(c.education, job)}</ul>
+      <ul class="cards campuses">${each(c.education, degree)}</ul>
       ${c.courses.length ? `<h3 class="sub">Courses</h3><ul class="courses">${each(c.courses, (x) => `<li>${esc(x.title)}<span class="quiet">${esc(x.by)}</span></li>`)}</ul>` : ''}`],
     ['skills', 'Skills', c.skills.length && `
       <dl class="skills">${each(c.skills, (s) => `<div><dt>${esc(s.label)}</dt><dd>${esc(s.items.join(', '))}</dd></div>`)}</dl>`],
@@ -97,7 +137,7 @@ export function renderPage(c, { photo, cv, css, assets, headScript, csp }) {
 
   const strips = [32, 64, 128, 256, 512];
   const sections = parts.map(([id, title, body], i) =>
-    section(id, title, body, strips[Math.min(strips.length - 1, Math.floor((i * strips.length) / parts.length))]));
+    (id === 'contact' ? arrival : section)(id, title, body, strips[Math.min(strips.length - 1, Math.floor((i * strips.length) / parts.length))]));
 
   const has = (id) => parts.some(([p]) => p === id);
   const nav = [
@@ -143,7 +183,7 @@ export function renderPage(c, { photo, cv, css, assets, headScript, csp }) {
 <link rel="preload" href="${assets}/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <script>${headScript}</script>
 <style>${css.replace('ASSETS', assets)}</style>
-${['main', 'drive', 'scene', 'mosaic', 'art', 'avatar'].map((m) => `<link rel="modulepreload" href="${assets}/${m}.js">`).join('\n')}
+${['main', 'drive', 'scene', 'mosaic', 'art', 'avatar', 'vehicles', 'journey'].map((m) => `<link rel="modulepreload" href="${assets}/${m}.js">`).join('\n')}
 <script type="module" src="${assets}/main.js"></script>
 <script type="application/ld+json">${JSON.stringify(person).replace(/</g, '\\u003c')}</script>
 </head>
@@ -208,7 +248,6 @@ ${['main', 'drive', 'scene', 'mosaic', 'art', 'avatar'].map((m) => `<link rel="m
 </section>
 ${sections.join('\n')}
 </main>
-<footer class="foot"><canvas class="strip tall" data-cells="32" aria-hidden="true"></canvas></footer>
 </body>
 </html>
 `;

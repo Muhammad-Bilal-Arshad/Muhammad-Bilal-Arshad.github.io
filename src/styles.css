@@ -114,6 +114,9 @@ a.stop:hover { color: #fff; }
 .board.main .copy { width: 304px; }
 .board.main .t { font-size: 28px; }
 .board .d { margin-top: 10px; line-height: 22px; font-size: 16px; }
+.board.school .panel { border-color: #17614a; }
+.board.japan .panel { border-color: #1f4c96; }
+.board .s { margin-bottom: 8px; font-size: 16px; line-height: 20px; font-weight: 600; color: #535868; }
 a.stop:hover .panel { outline: 5px solid #ffc766; }
 .start .panel { padding: 28px 32px 24px; background: #f7f3ea; color: #171b26; }
 .start .posts { border-width: 0 12px; }
@@ -157,6 +160,10 @@ dt { font-weight: 700; color: var(--second); }
 .points { display: grid; gap: 16px; margin: 24px 0; }
 .cards { display: grid; gap: 40px 32px; }
 .cards h3 { margin-top: 16px; }
+.beside { display: grid; gap: 48px; }
+.beside .thumb { max-width: 448px; }
+.campuses h3 { font-size: clamp(22px, 2vw, 28px); line-height: 1.15; letter-spacing: -0.01em; }
+.campuses p { margin-top: 8px; }
 .links { display: flex; flex-wrap: wrap; gap: 0 24px; }
 .links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
 .bio .links { margin-top: 24px; }
@@ -173,13 +180,33 @@ dt { font-weight: 700; color: var(--second); }
 .skills > div { padding: 16px 0; border-top: 1px solid var(--line); }
 .skills dd { font-size: 20px; line-height: 28px; }
 
-#contact { padding-bottom: 64px; }
-.mail { font-size: min(4.8vw, 56px); line-height: 1.15; font-weight: 800; letter-spacing: -0.03em; }
-.body .mail { max-width: none; }
+/* Experience: a road with a stop for each job. The script adds the car. */
+.route { --lane: 40px; position: relative; padding-left: calc(var(--lane) + 32px); }
+.route::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: var(--lane); background: repeating-linear-gradient(#fff6e6 0 20px, transparent 20px 44px) 50% 0 / 3px 100% no-repeat, #474c66; }
+.mini { position: absolute; left: 6px; top: 0; width: 28px; height: 51px; }
+.route .row { position: relative; display: grid; gap: 16px; padding: 0 0 56px; border: 0; }
+.route .row:last-child { padding-bottom: 0; }
+.route .row::before { content: ''; position: absolute; left: -32px; top: 8px; width: 24px; height: 8px; background: var(--line); }
+.route .row.reached::before { background: var(--accent); }
+.route .when { margin-bottom: 4px; }
+.pic { width: 144px; height: 144px; background: var(--raised); }
+
+/* The end of the road: contact details on a sign in Toyama. */
+#contact { padding-bottom: 0; }
+#contact .strip { margin-bottom: 0; }
+.arrive { position: relative; height: clamp(600px, 92vh, 860px); overflow: hidden; background: linear-gradient(#5a78ac, #c79bb0 55%, #f7a98a 79%, #474c66 79%); }
+[data-theme='dark'] .arrive { background: linear-gradient(#070b1a, #1b2850 60%, #2b3f6e 79%, #10182c 79%); }
+#arrival { position: absolute; inset: 0; width: 100%; height: 100%; }
+.home { position: absolute; left: max(16px, calc((100vw - 1248px) / 2 + 32px)); bottom: 21%; max-width: calc(100vw - 32px); }
+.home .panel { padding: 28px 32px 20px; background: #1f4c96; color: #fff; border: 3px solid #fff; outline: 5px solid #1f4c96; }
+.home h2 { margin-bottom: 8px; }
+.home a { text-decoration-color: #ffc766; }
+.home a:hover { color: #ffc766; }
+.home a:focus-visible { outline-color: #fff; }
+.home .posts { display: block; }
+.mail { font-size: min(4.4vw, 40px); line-height: 1.15; font-weight: 800; letter-spacing: -0.03em; }
 .mail a { display: inline-block; padding: 8px 0; text-decoration-thickness: 0.08em; text-underline-offset: 0.16em; }
-#contact .links { margin-top: 24px; font-size: 20px; }
-.foot .strip { margin: 0; }
-.strip.tall { height: calc(100vw / 32 * 4); }
+#contact .links { margin-top: 12px; font-size: 20px; }
 
 @media (min-width: 600px) {
   .cards, .courses { grid-template-columns: 1fr 1fr; }
@@ -192,8 +219,15 @@ dt { font-weight: 700; color: var(--second); }
   .intro { grid-template-columns: minmax(0, 1fr) 352px; gap: 96px; }
   .featured { grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 64px; align-items: center; }
   .cards { grid-template-columns: repeat(4, 1fr); }
+  .cards.campuses { grid-template-columns: 1fr 1fr; gap: 64px; }
+  .beside { grid-template-columns: minmax(0, 1fr) minmax(320px, 448px); gap: 64px; align-items: center; }
   .row, .skills > div { grid-template-columns: 288px 1fr; }
-  #contact { padding-bottom: 96px; }
+  .route { --lane: 56px; padding-left: calc(var(--lane) + 56px); }
+  .mini { left: 10px; width: 36px; height: 66px; }
+  .route .row { padding-bottom: 72px; }
+  .route .row.drawn { grid-template-columns: 208px 1fr; gap: 40px; }
+  .route .row::before { left: -56px; width: 40px; }
+  .pic { width: 208px; height: 208px; }
 }
 @media (max-width: 899px) {
   .label { max-width: calc(100vw - 88px); }
@@ -204,6 +238,12 @@ dt { font-weight: 700; color: var(--second); }
   .nav a, .theme { padding: 0 24px; font-size: 17px; }
 }
 @media (max-width: 599px) {
+  .home .panel { padding: 20px 16px 8px; }
+  .mail { font-size: 4.1vw; }
+  #contact .links { gap: 0 20px; font-size: 17px; }
+  .route { --lane: 32px; padding-left: calc(var(--lane) + 24px); }
+  .mini { left: 3px; width: 26px; height: 48px; }
+  .route .row::before { left: -24px; width: 16px; }
   .label p { font-size: 13px; line-height: 16px; }
 }
 /* Upright screens: billboards stack the picture over the text. */
@@ -237,10 +277,18 @@ dt { font-weight: 700; color: var(--second); }
   .bigsub { margin-top: 10px; font-size: 16px; }
   .exits { margin-top: 4px; }
   .board.main { --art: 24vh; }
+  .board.school { --art: 21vh; }
+  .board.school .d { margin-top: 4px; }
   .board.main .d { display: none; }
 }
 /* Short, wide screens such as a phone on its side. */
 @media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  .arrive { height: 340px; }
+  .home .panel { padding: 12px 20px 4px; }
+  .home h2 { font-size: 24px; margin-bottom: 4px; }
+  .mail { font-size: min(4.4vw, 28px); }
+  .mail a { padding: 4px 0; }
+  #contact .links { margin-top: 4px; }
   .big { font-size: 5vw; }
   .bigsub { margin-top: 8px; font-size: 16px; }
   .exits { margin-top: 4px; }
@@ -265,7 +313,12 @@ dt { font-weight: 700; color: var(--second); }
 html:not(.js) .hero { height: 100vh; }
 html:not(.js) .start { left: 32px; }
 @media print {
-  .hero, .strip, .thumb, .nav, .menu { display: none; }
+  .route { padding-left: 0; }
+  .arrive { height: auto; background: none; }
+  .home { position: static; }
+  .home .panel { background: none; color: #000; outline: 0; border: 0; padding: 0; }
+  .home .posts { display: none; }
+  .hero, .strip, .thumb, .pic, .route::before, .mini, #arrival, .nav, .menu { display: none; }
   .top { position: static; }
   .section { padding-bottom: 24px; }
 }

@@ -54,6 +54,8 @@ export default {
   ],
 
   research: {
+    art: 'pictures',
+    artLabel: 'nine small pictures of animals and vehicles, the kind of image a classifier sorts',
     current: 'Training and evaluating image classification models on CIFAR-10 and CIFAR-100',
     details: [
       { label: 'Field', text: 'Computer vision' },
@@ -73,7 +75,8 @@ export default {
   publications: [],
 
   // The first project with `featured: true` gets the large spot.
-  // `art` picks a drawing from src/js/art.js: dispatch, books, chat, video or yearbook.
+  // `art` picks a drawing from src/js/art.js: dispatch, books, chat, video or yearbook
+  // (also used by research, education and experience: pictures, toyama, comsats, lab, van, laptop, phone).
   projects: [
     {
       featured: true,
@@ -134,6 +137,7 @@ export default {
       detail: "Research student, then master's student",
       place: 'University of Toyama, Japan',
       dates: 'January 2026 to present',
+      art: 'lab',
       points: [
         'Run image classification experiments on CIFAR-10 and CIFAR-100.',
         'Found and fixed bugs in training and evaluation code, then reran the comparisons under identical conditions.',
@@ -144,6 +148,7 @@ export default {
       title: 'Junior Full Stack Developer',
       place: 'Mobio Transfers',
       dates: 'March 2024 to September 2024',
+      art: 'van',
       points: [
         'Optimized the company website and mobile app.',
         'Worked with the market research team to improve performance.',
@@ -153,12 +158,14 @@ export default {
       title: 'Freelance Mobile and Web Developer',
       place: 'Fiverr and Upwork',
       dates: 'August 2023 to present',
+      art: 'laptop',
       points: ['Build web and mobile apps for clients.'],
     },
     {
       title: 'Mobile Application Development Intern',
       place: 'Candid Purelife',
       dates: 'July 2023 to August 2023',
+      art: 'phone',
       points: ["Built a React Native and Firebase app to digitize the company's manual processes."],
     },
   ],
@@ -172,11 +179,15 @@ export default {
       detail: 'Focus: computer vision',
       place: 'University of Toyama, Japan',
       dates: 'April 2026 to March 2028 (expected)',
+      art: 'toyama',
+      artLabel: 'the Gofuku campus in Toyama, with the Tateyama mountains behind',
     },
     {
       title: 'Bachelor of Science in Software Engineering',
       place: 'COMSATS University Islamabad, Pakistan',
       dates: 'February 2020 to February 2024',
+      art: 'comsats',
+      artLabel: 'the COMSATS campus in Islamabad, with hills behind',
     },
   ],
 

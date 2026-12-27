@@ -1,38 +1,13 @@
 // The opening: scrolling drives a small car from Islamabad to Toyama, from night to sunrise.
 // Three layers: the landscape (canvas), the signs (HTML, so text stays sharp), the car (canvas).
 import { cityStrip, clamp, crease, random, rangeStrip, smooth } from './scene.js';
+import { TIME, box, car, chance, disc, ferry, mix, poly, tram, truck } from './vehicles.js';
 import { drawArt } from './art.js';
 import { Mosaic } from './mosaic.js';
 
-const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-const ramp = (...stops) => stops.map(([d, c]) => [d, rgb(c)]);
-// Colours at each moment, from 0 (night) to 1 (sun up).
-const TIME = {
-  top: ramp([0, '#070b1a'], [0.35, '#16204a'], [0.7, '#5a78ac'], [1, '#8fb3cf']),
-  mid: ramp([0, '#121c3d'], [0.35, '#3d3f7a'], [0.7, '#c79bb0'], [1, '#d5dbd6']),
-  low: ramp([0, '#2b3f6e'], [0.35, '#a5638a'], [0.7, '#f7a98a'], [1, '#f8d3a6']),
-  far: ramp([0, '#1c2a52'], [0.35, '#3a3a70'], [0.7, '#7a75a0'], [1, '#8695b8']),
-  near: ramp([0, '#121d3b'], [0.35, '#232a55'], [0.7, '#4d5a80'], [1, '#56728a']),
-  tree: ramp([0, '#0b1428'], [0.35, '#131d3a'], [0.7, '#2b4350'], [1, '#33584f']),
-  verge: ramp([0, '#0f1a2c'], [0.35, '#1a2740'], [0.7, '#3d5a52'], [1, '#54795f']),
-  road: ramp([0, '#1a2136'], [0.35, '#262c49'], [0.7, '#474c66'], [1, '#5c6176']),
-  line: ramp([0, '#7d88ab'], [0.35, '#969cc0'], [0.7, '#e8dcd6'], [1, '#fff6e6']),
-  sea: ramp([0, '#0c1733'], [0.35, '#2a3266'], [0.7, '#5b6d9a'], [1, '#6f97b0']),
-  sea2: ramp([0, '#060c1e'], [0.35, '#151d42'], [0.7, '#33497a'], [1, '#3f6a8a']),
-};
-const mix = (stops, d) => {
-  let i = 1;
-  while (i < stops.length - 1 && stops[i][0] < d) i++;
-  const [a, p] = stops[i - 1], [b, q] = stops[i], t = clamp((d - a) / (b - a));
-  return `rgb(${p.map((v, k) => Math.round(v + (q[k] - v) * t)).join()})`;
-};
-const poly = (c, col, pts) => { c.fillStyle = col; c.beginPath(); for (const p of pts) c.lineTo(p[0], p[1]); c.closePath(); c.fill(); };
-const box = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
-const disc = (c, col, x, y, r) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
-const chance = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
 const idle = window.requestIdleCallback ?? ((f) => setTimeout(f, 60));
 
-export function setupDrive(still) {
+export function setupDrive(still, ready) {
   const $ = (s) => document.querySelector(s);
   const root = document.documentElement, hero = $('.hero'), stage = $('.stage');
   const land = $('#scene').getContext('2d'), front = $('#car').getContext('2d');
@@ -43,7 +18,7 @@ export function setupDrive(still) {
   const stars = (() => { const r = random(21); return Array.from({ length: 170 }, () => [r(), r() ** 1.3, r(), r()]); })();
 
   let W = 0, H = 0, gy = 0, size = '';
-  let end = 1, sea = [0, 0], arrive = 1, sunrise = 1; // positions along the road, in pixels
+  let end = 1, sea = [0, 0], arrive = 1, sunrise = 1, meet = 0; // positions along the road, in pixels
   let shown = 0, frame = 0, pieces = {}, job = 0;
 
   // ---- Layout: signs are placed one after another, so none can overlap ----
@@ -71,6 +46,8 @@ export function setupDrive(still) {
       }
     }
     const last = stops[stops.length - 1];
+    // The painted lorry comes past in the gap after the second sign.
+    meet = stops[2] ? stops[2].x + stops[2].w + gap / 2 : -W * 9;
     end = Math.max(1, last.x + last.w / 2 - W * (W > H ? 0.62 : 0.5));
     // The still version has no other signs, so park well inside Toyama.
     if (still.matches) { end = sea[1] + W * 2; sunrise = arrive = end; }
@@ -90,9 +67,10 @@ export function setupDrive(still) {
     const k = Math.min(devicePixelRatio || 1, 1.5);
     const todo = [
       () => { pieces.islamabad = cityStrip(W * 1.5 * k, u * 0.12 * k, 'dark', u * 0.85 * k); },
-      ...stops.filter((s) => s.art && !s.mosaic).map((s) => () => {
-        s.full = drawArt(s.art.dataset.art, 'light'); s.mosaic = new Mosaic(s.full); s.art.width = s.art.height = 512; s.level = -1;
-      }),
+      ...stops.filter((s) => s.art && !s.mosaic).flatMap((s) => [
+        () => { s.full = drawArt(s.art.dataset.art, 'light', '', 512); },
+        () => { s.mosaic = new Mosaic(s.full); s.art.width = s.art.height = 512; s.level = -1; },
+      ]),
       () => { pieces.rangeNight = rangeStrip(rw * k, rh * k, 'dark'); },
       () => { pieces.rangeDay = rangeStrip(rw * k, rh * k, 'light'); },
       () => { pieces.toyamaNight = cityStrip(W * 2 * k, u * 0.15 * k, 'dark', u * k); },
@@ -104,6 +82,7 @@ export function setupDrive(still) {
       todo.shift()?.();
       draw();
       if (todo.length) idle(next, { timeout: 400 });
+      else ready(pieces); // the arrival scene at the end of the page uses the same pictures
     };
     idle(next, { timeout: 400 });
   }
@@ -258,64 +237,14 @@ export function setupDrive(still) {
     }
   }
 
-  // ---- Car and ferry ----
-
-  function ferry(c, x, y, s, d) {
-    const hull = d > 0.6 ? '#fffaf1' : '#c9d0e6', trim = '#1f4c96', dark = '#141e3c';
-    const l = x - s * 1.25, w = s * 3.1;
-    // Bridge house behind the car.
-    box(c, hull, l + s * 0.05, y - s * 0.92, s * 0.62, s * 0.95);
-    box(c, trim, l + s * 0.05, y - s * 0.98, s * 0.7, s * 0.07);
-    for (let k = 0; k < 2; k++) for (let i = 0; i < 4; i++) box(c, d > 0.75 ? dark : '#ffdf9a', l + s * (0.11 + i * 0.135), y - s * (0.8 - k * 0.32), s * 0.09, s * 0.14);
-    box(c, '#d8553d', l + s * 0.2, y - s * 1.25, s * 0.2, s * 0.28);
-    box(c, dark, l + s * 0.2, y - s * 1.28, s * 0.2, s * 0.07);
-    // Hull.
-    poly(c, hull, [[l, y], [l + w, y], [l + w - s * 0.3, y + s * 0.42], [l + s * 0.12, y + s * 0.42]]);
-    poly(c, trim, [[l + s * 0.05, y + s * 0.2], [l + w - s * 0.145, y + s * 0.2], [l + w - s * 0.3, y + s * 0.42], [l + s * 0.12, y + s * 0.42]]);
-    box(c, dark, l, y - 2, w, 4);
-    // Railing at the bow.
-    for (let i = 0; i < 6; i++) box(c, hull, l + w - s * (0.08 + i * 0.13), y - s * 0.16, 2, s * 0.16);
-    box(c, hull, l + w - s * 0.74, y - s * 0.17, s * 0.7, 3);
-    c.globalAlpha = 0.55;
-    for (let i = 0; i < 7; i++) box(c, '#fff', l + s * (0.1 + i * 0.4), y + s * (0.41 + (i % 2) * 0.03), s * 0.3, 2.5);
-    c.globalAlpha = 1;
-  }
-
-  function car(c, x, y, s, roll, d) {
-    const red = '#d8553d', deep = '#a83a28', glass = '#1b2747', night = 1 - smooth(0.45, 0.85, d);
-    // Headlight beam.
-    if (night > 0) {
-      const g = c.createLinearGradient(x + s * 0.5, 0, x + s * 2.7, 0);
-      g.addColorStop(0, `rgba(255,232,170,${0.55 * night})`); g.addColorStop(1, 'rgba(255,232,170,0)');
-      poly(c, g, [[x + s * 0.47, y - s * 0.25], [x + s * 2.7, y - s * 0.5], [x + s * 2.7, y + s * 0.12], [x + s * 0.47, y - s * 0.17]]);
-    }
-    c.globalAlpha = 0.35; c.fillStyle = '#050914';
-    c.beginPath(); c.ellipse(x, y + 1, s * 0.54, s * 0.035, 0, 0, 7); c.fill();
-    c.globalAlpha = 1;
-    // Roof rack with luggage for the trip.
-    box(c, '#2a3354', x - s * 0.24, y - s * 0.535, s * 0.4, s * 0.02);
-    box(c, '#e9a53c', x - s * 0.21, y - s * 0.625, s * 0.17, s * 0.09); box(c, '#4d7a70', x - s * 0.03, y - s * 0.605, s * 0.14, s * 0.07);
-    box(c, '#8a5a1c', x - s * 0.135, y - s * 0.625, s * 0.02, s * 0.09);
-    // Small boxy hatchback.
-    poly(c, red, [[x - s * 0.47, y - s * 0.1], [x - s * 0.48, y - s * 0.3], [x - s * 0.37, y - s * 0.51], [x + s * 0.13, y - s * 0.51], [x + s * 0.27, y - s * 0.32], [x + s * 0.46, y - s * 0.28], [x + s * 0.49, y - s * 0.1]]);
-    poly(c, deep, [[x - s * 0.47, y - s * 0.17], [x + s * 0.485, y - s * 0.17], [x + s * 0.49, y - s * 0.08], [x - s * 0.47, y - s * 0.08]]);
-    poly(c, glass, [[x - s * 0.4, y - s * 0.32], [x - s * 0.33, y - s * 0.47], [x - s * 0.15, y - s * 0.47], [x - s * 0.15, y - s * 0.32]]);
-    poly(c, glass, [[x - s * 0.11, y - s * 0.32], [x - s * 0.11, y - s * 0.47], [x + s * 0.11, y - s * 0.47], [x + s * 0.215, y - s * 0.32]]);
-    // Driver.
-    disc(c, '#e2ab82', x + s * 0.035, y - s * 0.375, s * 0.045);
-    box(c, '#15151d', x + s * 0.045, y - s * 0.352, s * 0.03, s * 0.02); // goatee
-    box(c, '#4b2f2d', x + s * 0.03, y - s * 0.392, s * 0.05, s * 0.007); box(c, '#4b2f2d', x + s * 0.052, y - s * 0.392, s * 0.024, s * 0.022); // glasses
-    c.fillStyle = '#15151d';
-    c.beginPath(); c.arc(x + s * 0.03, y - s * 0.388, s * 0.046, Math.PI * 0.95, Math.PI * 1.95); c.fill();
-    box(c, deep, x - s * 0.135, y - s * 0.32, s * 0.008, s * 0.2); box(c, '#fffaf1', x - s * 0.1, y - s * 0.275, s * 0.06, s * 0.014);
-    box(c, night > 0.3 ? '#fff0cf' : '#fffaf1', x + s * 0.43, y - s * 0.255, s * 0.045, s * 0.07);
-    box(c, '#ff8a66', x - s * 0.48, y - s * 0.27, s * 0.03, s * 0.075);
-    box(c, '#2a3354', x - s * 0.5, y - s * 0.12, s * 0.07, s * 0.035); box(c, '#2a3354', x + s * 0.44, y - s * 0.12, s * 0.07, s * 0.035);
-    for (const wx of [-0.29, 0.29]) {
-      const a = x + wx * s, r = s * 0.095, b = y - r;
-      disc(c, '#0b1020', a, b, r * 1.12); disc(c, '#1c2236', a, b, r); disc(c, '#cfd6e8', a, b, r * 0.55);
-      c.save(); c.translate(a, b); c.rotate(roll / r);
-      box(c, '#5a6587', -r * 0.5, -r * 0.09, r, r * 0.18); box(c, '#5a6587', -r * 0.09, -r * 0.5, r * 0.18, r); c.restore();
+  // Gulls over the sea. They flap as the page scrolls.
+  function gulls(c, cam, d) {
+    c.strokeStyle = d > 0.5 ? '#fffaf1' : '#dfe6fb'; c.lineCap = 'round'; c.lineJoin = 'round';
+    for (let i = 0; i < 8; i++) {
+      const s = Math.min(W, H) * (0.016 + chance(i, 11) * 0.016), x = sea[0] + W * (0.55 + chance(i, 12) * 0.85) - cam + (cam - sea[0]) * (0.25 + chance(i, 13) * 0.2);
+      if (x < -40 || x > W + 40 || x < sea[0] - cam) continue;
+      const y = H * (0.2 + chance(i, 14) * 0.26), flap = Math.sin(cam / 45 + i * 1.9) * s * 0.5;
+      c.lineWidth = Math.max(1.5, s * 0.16); c.beginPath(); c.moveTo(x - s * 1.5, y - flap); c.quadraticCurveTo(x - s * 0.6, y - s * 0.55, x, y); c.quadraticCurveTo(x + s * 0.6, y - s * 0.55, x + s * 1.5, y - flap); c.stroke();
     }
   }
 
@@ -352,6 +281,10 @@ export function setupDrive(still) {
       blit(c, pieces.toyamaDay, tx, W * 2, u * 0.15, day);
       c.restore();
     }
+    if (cam > sea[1] - W * 0.55) { // a tram runs along the edge of Toyama
+      tram(c, W * 1.1 - (cam - sea[1] + W * 0.55) * 0.85, gy, u * 0.055, d);
+    }
+    if (cam > sea[0] - W && cam < sea[1]) gulls(c, cam, d);
     roadside(c, cam, d);
     ground(c, cam, d);
 
@@ -373,6 +306,8 @@ export function setupDrive(still) {
     const bx = clamp(road, sea[0] + size * 1.27, sea[1] - size * 1.87) - cam;
     const lift = size * 0.1 * smooth(sea[0], sea[0] + size * 0.4, road) * (1 - smooth(sea[1] - size * 0.4, sea[1], road));
     const bob = road > sea[0] && road < sea[1] ? Math.sin(cam / 70) * size * 0.012 : 0;
+    const tx2 = x + (meet - road) * 1.5; // oncoming, so it closes faster than the road
+    if (!still.matches && tx2 > -size * 2 && tx2 < W + size * 3) truck(front, tx2, H * 0.862, size * 0.82, road * 0.5, d);
     if (bx > -size * 3 && bx < W + size * 2 && aboard) ferry(front, bx, y - size * 0.1 + bob, size, d);
     car(front, x, y - lift + bob, size, Math.min(road, sea[0] + size * 1.27) + Math.max(0, road - sea[1] + size * 1.87), d);
 
