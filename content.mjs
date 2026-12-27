@@ -23,7 +23,7 @@ export default {
     links: [
       { label: 'GitHub', url: 'https://github.com/Muhammad-Bilal-Arshad' },
       { label: 'LinkedIn', url: 'https://www.linkedin.com/in/muhammad-bilal-arshad-26ab67220/' },
-      { label: 'Instagram', url: 'https://www.instagram.com/bilalarshad666/' },
+      { label: 'Instagram', url: 'https://www.instagram.com/b1lite47/' },
     ],
     // Photo and CV: put the files in the `public` folder as photo.jpg and cv.pdf.
     // They appear on the site by themselves. See public/README.txt.
