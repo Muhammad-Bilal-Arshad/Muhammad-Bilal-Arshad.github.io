@@ -1,0 +1,6 @@
+dist/
+node_modules/
+profile.md
+.DS_Store
+# Empty starter file. The real page is built into dist/.
+/index.html
